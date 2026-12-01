@@ -6,6 +6,7 @@ import { CameraRig } from './CameraRig';
 import { Dust } from './Dust';
 import { FrameDriver } from './FrameDriver';
 import { Ground } from './Ground';
+import { PostFX } from './PostFX';
 import { Monument } from './monument/Monument';
 import { Void } from './Void';
 
@@ -29,6 +30,7 @@ export function Stage({ tier }: { tier: Tier }) {
       <Ground />
       <Dust tier={tier} />
       {structure && <Monument tier={tier} />}
+      <PostFX tier={tier} />
     </Canvas>
   );
 }
