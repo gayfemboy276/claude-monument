@@ -1,6 +1,7 @@
 import { beats, ctas, disclaimer } from './content';
 import { Nav } from './sections/Nav';
 import { Poster } from './sections/Poster';
+import { ProgressRail } from './sections/ProgressRail';
 import { Section } from './sections/Section';
 
 export function App() {
@@ -11,6 +12,7 @@ export function App() {
       </a>
       <Nav />
       <Poster />
+      <ProgressRail />
       <main id="main" className="main" tabIndex={-1}>
         {beats.map((beat, i) => (
           <Section key={beat.id} beat={beat} heading={i === 0 ? 'h1' : 'h2'}>

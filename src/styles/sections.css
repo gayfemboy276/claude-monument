@@ -120,6 +120,61 @@ html.scene .section--finale .panel {
   padding-bottom: 12svh;
 }
 
+/* Sections receive focus after anchor scrolls; the ring belongs on links, not slabs of page. */
+.section:focus {
+  outline: none;
+}
+
+html.scene .word {
+  display: inline-block;
+}
+
+/* Hero intro is pure CSS so it plays before JS arrives. */
+@keyframes word-in {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(0.3em);
+  }
+}
+html.scene .section--hero .word {
+  animation: word-in 1.4s var(--ease-out) both;
+  animation-delay: calc(0.15s + var(--i) * 45ms);
+}
+html.scene .section--hero .panel__label {
+  animation: word-in 1.2s var(--ease-out) both;
+}
+
+/* Ready: the scroll engine is running (useScrollProgress adds html.ready).
+   Panels leave the sticky flow and become fixed overlays driven by damped
+   progress, so text lags in step with the camera. Without JS the sticky
+   layout above still works. */
+html.ready .panel {
+  position: fixed;
+  inset: 0 var(--gutter);
+  height: 100svh;
+  visibility: hidden;
+  opacity: calc(1 - var(--out, 0));
+}
+html.ready .panel[data-active] {
+  visibility: visible;
+}
+
+/* One --reveal (0..1) per panel becomes a per-word ramp six words wide:
+   word i is fully in when reveal * (n + 6) - i reaches 6. */
+html.ready .section:not(.section--hero) .word {
+  --w: clamp(0, (var(--reveal, 0) * (var(--n) + 6) - var(--i)) / 6, 1);
+  opacity: var(--w);
+  filter: blur(calc((1 - var(--w)) * 6px));
+  transform: translateY(calc((1 - var(--w)) * 0.3em));
+}
+html.ready .section:not(.section--hero) .panel__label {
+  opacity: clamp(0, var(--reveal, 0) * 5, 1);
+}
+html.ready .ctas {
+  opacity: clamp(0, (var(--reveal, 0) - 0.75) * 4, 1);
+}
+
 /* Only nav and finale CTAs take pointer input over the canvas. */
 html.scene .main {
   pointer-events: none;

@@ -1,10 +1,12 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { App } from './App';
+import 'lenis/dist/lenis.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/nav.css';
 import './styles/sections.css';
+import './styles/rail.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root missing from index.html');
