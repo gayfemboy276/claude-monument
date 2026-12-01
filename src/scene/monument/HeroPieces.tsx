@@ -23,11 +23,11 @@ interface Props {
 export function HeroPieces({ shared, top }: Props) {
   const pieces = useMemo(() => {
     const shardGeometry = new OctahedronGeometry(1, 0).scale(0.55, 1.9, 0.55);
-    const shardMaterial = createStructureMaterial(shared, NO_SEAMS, true);
+    const shardMaterial = createStructureMaterial(shared, NO_SEAMS, { hero: true, explodeScale: 0 });
     const shard = new Mesh(shardGeometry, shardMaterial);
 
     const bladeGeometry = new RoundedBoxGeometry(BLADE.w, BLADE.h, BLADE.d, 4, 0.08);
-    const bladeMaterial = createStructureMaterial(shared, new Vector3(BLADE.w / 2, BLADE.h / 2, BLADE.d / 2), true);
+    const bladeMaterial = createStructureMaterial(shared, new Vector3(BLADE.w / 2, BLADE.h / 2, BLADE.d / 2), { hero: true });
     const blades = [0, 1, 2].map((i) => {
       const theta = 0.3 + (i / 3) * Math.PI * 2;
       const blade = new Mesh(bladeGeometry, bladeMaterial);

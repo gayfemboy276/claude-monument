@@ -1,5 +1,5 @@
 import { beats, type Beat } from '../content';
-import { clamp01 } from './easing';
+import { backOut, clamp01, quartInOut, smoothstep } from './easing';
 
 // Self-check in dev: beat ranges must tile 0..1 with no gaps or overlaps,
 // or panels, rail and (later) the camera spline disagree about where beats are.
@@ -31,6 +31,24 @@ export function assemblyAt(progress: number): number {
   const a = clamp01(beatLocal(progress, beats[2]));
   return f * 0.2 + a * 0.8;
 }
+
+/**
+ * Global progress -> uExplode. CORTEX blows the shell out on a quart ease;
+ * REASSEMBLY brings it back on a back-out ease, so it overshoots below zero
+ * (pieces slam slightly inward: the one intentional impact beat) and settles.
+ */
+export function explodeAt(progress: number): number {
+  const tC = beatLocal(progress, beats[3]);
+  if (tC < 1) return quartInOut(clamp01((tC - 0.05) / 0.55));
+  return 1 - backOut(clamp01(beatLocal(progress, beats[4]) / 0.7));
+}
+
+/** Interior lattice visibility: grows in once the shell has opened, retracts as it closes. */
+export const latticeAt = (progress: number): number =>
+  smoothstep(0.15, 0.55, beatLocal(progress, beats[3])) * (1 - smoothstep(0.05, 0.5, beatLocal(progress, beats[4])));
+
+/** Material shift through REASSEMBLY: concrete warms, seams cool. Holds through the finale. */
+export const warmthAt = (progress: number): number => smoothstep(0.2, 0.9, beatLocal(progress, beats[4]));
 
 /** Where an anchor link lands inside a beat: just past its text reveal. */
 export const ANCHOR_SETTLE = 0.35;

@@ -7,6 +7,7 @@ import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeom
 export const UNITS = {
   plate: { size: [2.0, 0.2, 1.0], radius: 0.035 },
   column: { size: [0.32, 1.3, 0.32], radius: 0.04 },
+  node: { size: [0.26, 0.26, 0.26], radius: 0.07 },
 } as const;
 
 export type UnitKind = keyof typeof UNITS;

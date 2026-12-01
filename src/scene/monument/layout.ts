@@ -17,9 +17,21 @@ export interface UnitBatch {
   lift: Float32Array; // 0 = extrude from base, 1 = drop in from above
 }
 
+/** The CORTEX interior: nodes inside the storeys, each joined to its nearest neighbours. */
+export interface LatticeData {
+  nodeCount: number;
+  nodes: Float32Array; // xyz per node
+  nodeSeed: Float32Array;
+  edgeCount: number;
+  edgeStart: Float32Array; // xyz per edge
+  edgeEnd: Float32Array; // xyz per edge
+  edgeSeed: Float32Array; // 0..1: reveal stagger + packet phase
+}
+
 export interface Layout {
   plates: UnitBatch;
   columns: UnitBatch;
+  lattice: LatticeData;
   /** World y of the top of the last floor. */
   top: number;
   /** Outer radius of the last floor. */
@@ -142,6 +154,9 @@ export function generateLayout({ seed, density }: LayoutOptions): Layout {
 
   let top = PLINTH;
   let topRadius = BASE_RADIUS;
+  const nodes: Vector3[] = [];
+  // Separate stream so lattice draws never shift the tower's random sequence.
+  const latticeRandom = rng(seed ^ 0x9e3779b9);
   for (let f = 1; f <= FLOORS; f++) {
     const k = (f - 1) / (FLOORS - 1); // 0 at the first storey, 1 at the last
     const y = PLINTH + (f - 1) * STOREY;
@@ -193,9 +208,57 @@ export function generateLayout({ seed, density }: LayoutOptions): Layout {
       }
     }
 
+    // Lattice nodes float in the storey's volume, inside the slab radius, so
+    // they sit exactly where the shell was before it blew out.
+    const nodeCount = Math.round(10 * density);
+    for (let i = 0; i < nodeCount; i++) {
+      const theta = latticeRandom() * Math.PI * 2;
+      const r = CORE * 0.3 + latticeRandom() * (radius * 0.78 - CORE * 0.3);
+      nodes.push(new Vector3(Math.cos(theta) * r, y + 0.4 + latticeRandom() * 0.9, Math.sin(theta) * r));
+    }
+
     top = y + STOREY;
     topRadius = radius;
   }
 
-  return { plates: plates.build(), columns: columns.build(), top, topRadius };
+  return { plates: plates.build(), columns: columns.build(), lattice: connect(nodes, latticeRandom), top, topRadius };
+}
+
+const NEIGHBOURS = 2;
+const MAX_REACH = 3.4; // world units; longer links would read as random scribbles
+
+/**
+ * Joins every node to its NEIGHBOURS nearest nodes within MAX_REACH,
+ * deduplicating pairs. O(n^2) over ~140 nodes, once, at load.
+ */
+function connect(nodes: Vector3[], random: () => number): LatticeData {
+  const seen = new Set<string>();
+  const start: number[] = [];
+  const end: number[] = [];
+  const edgeSeed: number[] = [];
+  nodes.forEach((a, i) => {
+    const nearest = nodes
+      .map((b, j) => ({ j, d: a.distanceTo(b) }))
+      .filter(({ j, d }) => j !== i && d < MAX_REACH)
+      .sort((x, y) => x.d - y.d)
+      .slice(0, NEIGHBOURS);
+    for (const { j } of nearest) {
+      const key = i < j ? `${i}-${j}` : `${j}-${i}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const b = nodes[j]!;
+      start.push(a.x, a.y, a.z);
+      end.push(b.x, b.y, b.z);
+      edgeSeed.push(random());
+    }
+  });
+  return {
+    nodeCount: nodes.length,
+    nodes: new Float32Array(nodes.flatMap((n) => [n.x, n.y, n.z])),
+    nodeSeed: new Float32Array(nodes.map(() => random())),
+    edgeCount: edgeSeed.length,
+    edgeStart: new Float32Array(start),
+    edgeEnd: new Float32Array(end),
+    edgeSeed: new Float32Array(edgeSeed),
+  };
 }

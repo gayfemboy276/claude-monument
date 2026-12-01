@@ -160,6 +160,37 @@ html.ready .panel[data-active] {
   visibility: visible;
 }
 
+/* Legibility scrim behind each panel, only once the 3D is on screen. 82% ink
+   keeps --bone-dim body text above 4.5:1 even over the brightest lit concrete
+   (composite ~#3B3A37); over the void it is ink on near-ink, so invisible.
+   The panel is position: fixed (its own stacking context), so z-index -1
+   sits behind the text but above the canvas. Fades with the panel's reveal. */
+html.scene-ready .panel::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -45% 0 calc(-1 * var(--gutter));
+  background: linear-gradient(90deg, rgb(20 20 19 / 0.82) 0 62%, rgb(20 20 19 / 0) 100%);
+  -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+  mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent);
+  opacity: clamp(0, var(--reveal, 1) * 3, 1);
+  pointer-events: none;
+}
+/* Portrait: the text spans the tower, so the band spans the width. */
+@media (max-aspect-ratio: 1/1) {
+  html.scene-ready .panel::before {
+    inset: 0 calc(-1 * var(--gutter));
+    background: rgb(20 20 19 / 0.8);
+  }
+}
+/* Finale: a pool under the centred copy, leaving the mark above it clear. */
+html.scene-ready .section--finale .panel::before {
+  inset: 0 calc(-1 * var(--gutter));
+  background: radial-gradient(ellipse 55% 38% at 50% 80%, rgb(20 20 19 / 0.82) 40%, rgb(20 20 19 / 0));
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
 /* One --reveal (0..1) per panel becomes a per-word ramp six words wide:
    word i is fully in when reveal * (n + 6) - i reaches 6. */
 html.ready .section:not(.section--hero) .word {

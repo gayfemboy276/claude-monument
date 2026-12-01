@@ -33,8 +33,8 @@ const KEYS: readonly Key[] = [
   orbit(0.425, 2.17, 18.5, 10.5, 11.5),
   orbit(0.4875, 2.955, 19, 15, 14.5),
   orbit(0.55, 3.74, 19, 19, 17),
-  orbit(0.63, 4.05, 11, 16, 14), // CORTEX: push in to see the interior
-  orbit(0.72, 4.45, 13, 14.5, 13),
+  orbit(0.63, 4.05, 14, 15.5, 13.5), // CORTEX: push in to the lattice, just outside the exploded shell
+  orbit(0.72, 4.45, 15, 14.5, 13),
   orbit(0.8, 5.1, 20, 16, 12.5), // REASSEMBLY: ease back out
   orbit(0.88, 5.8, 27, 19, 13),
   orbit(0.94, 6.15, 36, 22, 17), // FINALE: back and up, squaring onto the mark

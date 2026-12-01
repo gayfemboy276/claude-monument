@@ -16,6 +16,15 @@ import { noiseGLSL } from './common/noise';
  * - uWindow    float ~0.08 - how much of uAssembly one arrival spans.
  * - uDissolve  float 0..1  - noise threshold; fragments below it are cut,
  *                            with a hot band ~0.03 wide at the cut. FINALE.
+ * - uExplode   float ~-0.15..1 - shell explosion. 0..1: pieces peel outward
+ *                            along their radial normal in noise-staggered
+ *                            waves and tumble (CORTEX). Below 0: every piece
+ *                            pushed slightly inward, the REASSEMBLY impact;
+ *                            also flashes the seams.
+ * - uCoreY     float world - height of the tower's centre; explode
+ *                            directions fan out from it vertically.
+ * - uWarmth    float 0..1  - REASSEMBLY material shift: albedo warms toward
+ *                            uWarmTint, seams cool toward uSeamCool.
  * - uSeamBase  float ~0.12 - resting seam glow once a piece has landed.
  * - uLightDir  vec3        - key light direction (world, towards the light).
  * - uKey/uSky/uGround vec3 - key colour and hemisphere ambient pair.
@@ -29,6 +38,11 @@ export const createStructureShared = () => {
     uAssembly: { value: 0 },
     uWindow: { value: 0.08 },
     uDissolve: { value: 0 },
+    uExplode: { value: 0 },
+    uCoreY: { value: 11 },
+    uWarmth: { value: 0 },
+    uWarmTint: { value: new Color(palette.clay) },
+    uSeamCool: { value: new Color(palette.paper) },
     uSeamBase: { value: 0.12 },
     uLightDir: { value: new Vector3(0.55, 0.8, 0.35).normalize() },
     uKey: { value: bone.clone().multiplyScalar(0.95) },
@@ -48,12 +62,15 @@ export type StructureShared = ReturnType<typeof createStructureShared>;
  *                         are found from it. Huge = no seams (faceted heroes).
  * - uDrop    float     - world units a lifting piece falls from.
  * - uArrive  float 0..1 - HERO only: arrival, set from JS (no instance attributes).
+ * - uExplodeScale float 0..1 - how much this material takes part in the
+ *                         explosion (core columns barely move, the shard not at all).
  */
-export const createStructureUniforms = (shared: StructureShared, half: Vector3) => ({
+export const createStructureUniforms = (shared: StructureShared, half: Vector3, explodeScale: number) => ({
   ...shared,
   uHalf: { value: half },
   uDrop: { value: 3.2 },
   uArrive: { value: 1 },
+  uExplodeScale: { value: explodeScale },
 });
 export type StructureUniforms = ReturnType<typeof createStructureUniforms>;
 
@@ -62,6 +79,9 @@ uniform float uAssembly;
 uniform float uWindow;
 uniform float uDrop;
 uniform float uArrive;
+uniform float uExplode;
+uniform float uExplodeScale;
+uniform float uCoreY;
 uniform vec3 uHalf;
 #ifndef HERO
 attribute float aOrder; // 0..1, when this instance starts arriving
@@ -74,11 +94,18 @@ varying vec3 vWorld;
 varying vec3 vNormal;
 varying float vArrive;
 varying float vSeed;
+${noiseGLSL}
 
 // Damped spring step: s(0) = 0, peaks ~1.17 near a = 0.35, settles to ~1.006
 // at a = 1. Driven by scroll, so it plays backwards just as well.
 float spring(float a) {
   return 1.0 - exp(-5.0 * a) * cos(9.0 * a);
+}
+
+// Rodrigues rotation of v about unit axis k by angle a.
+vec3 rotateAxis(vec3 v, vec3 k, float a) {
+  float c = cos(a);
+  return v * c + cross(k, v) * sin(a) + k * dot(k, v) * (1.0 - c);
 }
 
 void main() {
@@ -110,19 +137,47 @@ void main() {
 #ifdef USE_INSTANCING
   m = m * instanceMatrix;
 #endif
+
+  // EXPLODE. Each piece's start is staggered by low-frequency noise at its
+  // centre, so the shell peels away in coherent patches rather than all at
+  // once: piece i is fully out when uExplode * 1.6 - n_i * 0.6 reaches 1.
+  // Negative uExplode (the reassembly overshoot) applies to all pieces equally.
+  vec3 center = (m * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+  float n = vnoise(center * 0.35 + 7.0);
+  float e = uExplode >= 0.0 ? clamp(uExplode * 1.6 - n * 0.6, 0.0, 1.0) : uExplode;
+  e *= uExplodeScale;
+  float eased = e >= 0.0 ? e * e * (3.0 - 2.0 * e) : e;
+
+  // Direction: outward from the tower axis, fanned vertically away from its
+  // middle, with per-piece jitter so the cloud doesn't read as a sphere.
+  vec3 jitter = vec3(hash13(center), hash13(center + 3.1), hash13(center + 7.7)) - 0.5;
+  vec3 dir = normalize(vec3(center.x, (center.y - uCoreY) * 0.35, center.z) + jitter * 0.8 + vec3(0.0, 1e-3, 0.0));
+  float dist = eased >= 0.0 ? eased * (3.0 + 4.0 * seed) : eased * 1.2;
+
+  // Tumble about a per-piece axis in local space, applied before placement.
+  vec3 axis = normalize(vec3(seed - 0.5, 0.6, fract(seed * 7.31) - 0.5));
+  float angle = max(eased, 0.0) * (1.5 + 2.0 * seed);
+  p = rotateAxis(p, axis, angle);
+  vec3 nrm = rotateAxis(normal, axis, angle);
+
   vec4 world = m * vec4(p, 1.0);
   world.y += (1.0 - s) * uDrop * lift;
+  world.xyz += dir * dist;
 
   vLocal = position;
   vLocalNormal = normal;
   vWorld = world.xyz;
-  vNormal = normalize(mat3(m) * normal);
+  vNormal = normalize(mat3(m) * nrm);
   gl_Position = projectionMatrix * viewMatrix * world;
 }
 `;
 
 export const structureFragment = /* glsl */ `
 uniform float uDissolve;
+uniform float uExplode;
+uniform float uWarmth;
+uniform vec3 uWarmTint;
+uniform vec3 uSeamCool;
 uniform float uSeamBase;
 uniform vec3 uHalf;
 uniform vec3 uLightDir;
@@ -172,6 +227,7 @@ void main() {
   float chalk = triplanar(vLocal * 14.0, vLocalNormal);
   float mottle = triplanar(vLocal * 1.7 + vSeed * 13.0, vLocalNormal);
   vec3 albedo = mix(uConcreteShade, uConcrete, mottle) * (0.93 + 0.14 * vSeed) * (0.9 + 0.2 * chalk);
+  albedo = mix(albedo, uWarmTint * (0.8 + 0.3 * mottle) * (0.9 + 0.2 * chalk), uWarmth * 0.45);
 
   // Wrapped Lambert keeps the shadow side soft like paper; low, broad
   // specular reads as chalk rather than plastic.
@@ -192,7 +248,9 @@ void main() {
   float seam = 1.0 - smoothstep(0.0, 0.035, edgeDist);
   float flash = exp(-pow((vArrive - 0.75) / 0.14, 2.0)); // brief, as the piece lands
   float wire = 1.0 - solid;
-  col += uSeam * seam * (uSeamBase + flash * 1.6 + wire * 0.9);
+  float impact = clamp(-uExplode * 5.0, 0.0, 1.0); // reassembly overshoot
+  vec3 seamColor = mix(uSeam, uSeamCool, uWarmth);
+  col += seamColor * seam * (uSeamBase + flash * 1.6 + wire * 0.9 + impact * 1.2);
   col += uSeam * burn * 2.0;
 
   gl_FragColor = vec4(col, 1.0);
@@ -203,12 +261,12 @@ void main() {
 export function createStructureMaterial(
   shared: StructureShared,
   half: Vector3,
-  hero = false,
+  { hero = false, explodeScale = 1 }: { hero?: boolean; explodeScale?: number } = {},
 ): ShaderMaterial & { uniforms: StructureUniforms } {
   const material = new ShaderMaterial({
     vertexShader: structureVertex,
     fragmentShader: structureFragment,
-    uniforms: createStructureUniforms(shared, half),
+    uniforms: createStructureUniforms(shared, half, explodeScale),
     defines: hero ? { HERO: '' } : {},
   });
   return material as ShaderMaterial & { uniforms: StructureUniforms };
