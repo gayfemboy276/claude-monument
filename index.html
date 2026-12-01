@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Claude · The Monument (unofficial demo)</title>
+    <meta
+      name="description"
+      content="An unofficial WebGL design study: one procedural structure that assembles, opens, and resolves as you scroll."
+    />
+    <meta name="theme-color" content="#141413" />
+    <link rel="preload" href="/fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-tight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-tight-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      // Runs before first paint so the layout mode never shifts after load.
+      // `scene` = tall scroll track + sticky panels; absent = normal document flow.
+      // The real WebGL2 context check happens later; a failure there falls back to the poster.
+      (function (c) {
+        c.add('js');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'WebGL2RenderingContext' in window) {
+          c.add('scene');
+        }
+      })(document.documentElement.classList);
+    </script>
+  </head>
+  <body>
+    <div id="root"><!--app--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

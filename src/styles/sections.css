@@ -1,0 +1,129 @@
+/* Default (no JS, reduced motion, no WebGL2): normal document flow. */
+.main {
+  position: relative;
+  z-index: 1;
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  min-height: 100svh;
+  padding: clamp(6rem, 14vh, 10rem) var(--gutter);
+}
+
+.panel {
+  max-width: 34rem;
+}
+
+.panel__label {
+  margin-bottom: 1.5rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--terracotta);
+}
+
+.panel__title {
+  margin-bottom: 1.75rem;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.5rem, 1rem + 4.5vw, 5.75rem);
+  line-height: 0.95;
+  letter-spacing: -0.025em;
+  color: var(--paper);
+  text-wrap: balance;
+}
+
+.panel__body {
+  max-width: 30rem;
+  color: var(--bone-dim);
+  text-wrap: pretty;
+}
+
+.section--hero .panel {
+  max-width: min(64rem, 100%);
+}
+.section--hero .panel__title {
+  font-size: clamp(3.25rem, 1rem + 8vw, 9.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+}
+
+.ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+.section--finale .ctas {
+  justify-content: center;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3rem;
+  padding: 0 1.5rem;
+  border-radius: 999px;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 0.4s var(--ease-out),
+    color 0.4s var(--ease-out),
+    border-color 0.4s var(--ease-out);
+}
+/* ink on terracotta: 6.2:1 */
+.cta--primary {
+  background: var(--terracotta);
+  color: var(--ink);
+}
+.cta--primary:hover {
+  background: var(--paper);
+}
+.cta--secondary {
+  border: 1px solid rgb(232 228 217 / 0.35);
+  color: var(--paper);
+}
+.cta--secondary:hover {
+  border-color: var(--paper);
+}
+
+/* Finale: the mark owns the upper viewport, copy sits centered below it. */
+.section--finale {
+  justify-content: center;
+  text-align: center;
+}
+.section--finale .panel__body {
+  margin-inline: auto;
+}
+
+/* Scene mode: one tall scroll track, each beat a sticky viewport-high panel. */
+html.scene .section {
+  display: block;
+  height: calc(var(--span) * var(--track));
+  min-height: 100svh;
+  padding: 0 var(--gutter);
+}
+html.scene .panel {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100svh;
+}
+html.scene .section--finale .panel {
+  align-items: center;
+  justify-content: flex-end;
+  max-width: none;
+  padding-bottom: 12svh;
+}
+
+/* Only nav and finale CTAs take pointer input over the canvas. */
+html.scene .main {
+  pointer-events: none;
+}
+html.scene .cta {
+  pointer-events: auto;
+}

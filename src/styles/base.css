@@ -1,0 +1,87 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  background: var(--ink);
+  color: var(--bone);
+  font-family: var(--sans);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* main gets programmatic focus from the skip link; no ring on the whole page. */
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-weight: 500;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip-link:focus {
+  transform: none;
+}
+
+/* The canvas box. Fixed, so mounting the canvas into it can't shift layout. */
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+.stage__poster,
+.stage__canvas {
+  position: absolute;
+  inset: 0;
+}
+/* Placeholder until stage 8 swaps in the captured 2x frame. */
+.stage__poster {
+  background:
+    radial-gradient(ellipse 38% 46% at 66% 48%, rgb(217 119 87 / 0.14), transparent 70%),
+    radial-gradient(ellipse 90% 60% at 50% 110%, rgb(31 30 28 / 1), transparent 70%),
+    var(--ink);
+}
+
+.footer {
+  position: relative;
+  z-index: 1;
+  padding: 2.5rem var(--gutter);
+  border-top: 1px solid rgb(232 228 217 / 0.08);
+  color: var(--bone-dim);
+  font-size: 0.875rem;
+}

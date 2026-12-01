@@ -1,0 +1,73 @@
+/* Palette mirrored in src/lib/palette.ts for shaders. */
+:root {
+  --paper: #f0eee6;
+  --ink: #141413;
+  --ink-2: #1f1e1c;
+  --terracotta: #d97757;
+  --clay: #cc785c;
+  --stone: #6b6a63;
+  --bone: #e8e4d9;
+
+  /* Body text on --ink. --stone fails AA on ink (3.4:1), so muted text uses this: 8.5:1. */
+  --bone-dim: #b4b0a6;
+
+  /* Until the webfonts are decoded, text renders in size-adjusted local fallbacks. */
+  --sans: 'Inter Tight Fallback', system-ui, sans-serif;
+  --serif: 'Instrument Serif Fallback', 'Times New Roman', serif;
+
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo out */
+  --track: 1000svh; /* total scroll length of the six beats in scene mode */
+}
+
+/* No JS: let the browser swap normally. With JS: swap on fonts.ready (main.tsx). */
+html:not(.js),
+html.fonts {
+  --sans: 'Inter Tight', 'Inter Tight Fallback', system-ui, sans-serif;
+  --serif: 'Instrument Serif', 'Instrument Serif Fallback', 'Times New Roman', serif;
+}
+
+@font-face {
+  font-family: 'Inter Tight';
+  src: url('/fonts/inter-tight-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Inter Tight';
+  src: url('/fonts/inter-tight-latin-500-normal.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* shortcut: fallback metrics are estimates, not measured from the font files;
+   if stage 8 shows CLS from the swap, derive exact values with capsize/fontaine. */
+@font-face {
+  font-family: 'Inter Tight Fallback';
+  src: local('Arial'), local('Helvetica');
+  size-adjust: 97%;
+  ascent-override: 100%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Instrument Serif Fallback';
+  src: local('Times New Roman'), local('Times');
+  size-adjust: 92%;
+  ascent-override: 98%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}

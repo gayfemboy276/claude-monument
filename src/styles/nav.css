@@ -1,0 +1,46 @@
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.125rem var(--gutter);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+
+.nav__mark {
+  font-family: var(--serif);
+  font-size: 1.625rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  color: var(--paper);
+}
+
+.nav__links {
+  display: flex;
+  gap: clamp(1rem, 3vw, 2.25rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav__links a {
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+  color: var(--bone-dim);
+  transition: color 0.4s var(--ease-out);
+}
+.nav__links a:hover {
+  color: var(--paper);
+}
+
+@media (max-width: 30rem) {
+  .nav__links li:first-child {
+    display: none;
+  }
+}
