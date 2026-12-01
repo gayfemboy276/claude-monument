@@ -25,6 +25,8 @@ const VELOCITY_FULL = 0.5; // a flick across half the page in a second reads as 
 const VELOCITY_DAMPING = 0.15;
 
 const state: ScrollState = { target: 0, progress: 0, velocity: 0 };
+/** Read-only view for the render loop (useFrame), which runs inside our tick. */
+export const scrollState: Readonly<ScrollState> = state;
 const listeners = new Set<Listener>();
 let users = 0;
 let teardown: (() => void) | null = null;

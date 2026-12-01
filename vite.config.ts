@@ -7,4 +7,17 @@ export default defineConfig({
   // which browsers trying 127.0.0.1 can't reach. Still local-only.
   server: { host: '127.0.0.1' },
   preview: { host: '127.0.0.1' },
+  build: {
+    rolldownOptions: {
+      output: {
+        // three gets its own chunk so the 350kb-gzip budget (which excludes
+        // three) can be read straight off the build output.
+        codeSplitting: {
+          groups: [{ name: 'three', test: /node_modules[\\/]three[\\/]/ }],
+        },
+      },
+    },
+    // three alone is ~700kb minified; everything else stays far below this.
+    chunkSizeWarningLimit: 800,
+  },
 });

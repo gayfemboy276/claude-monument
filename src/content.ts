@@ -40,9 +40,10 @@ export const beats = [
   },
   {
     id: 'reassembly',
-    label: '04 — Reassembly',
-    title: 'Taken apart, put back stronger.',
-    body: 'The reasoning happens in the open. The result arrives whole: a clear answer, a working diff, or a document your team can act on tomorrow.',
+    // Scene beat is REASSEMBLY (pieces snapping back in); the copy is Claude Code plugins.
+    label: '04 — Plugins',
+    title: 'Pieces that snap into place.',
+    body: 'Claude Code plugins bundle slash commands, subagents, hooks, skills, and MCP servers into one install. Type /plugin, pick from a marketplace, and your team’s whole workflow arrives in a single step.',
     range: [0.72, 0.88],
   },
   {

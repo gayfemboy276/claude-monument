@@ -7,6 +7,7 @@ import './styles/base.css';
 import './styles/nav.css';
 import './styles/sections.css';
 import './styles/rail.css';
+import './styles/loader.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root missing from index.html');
