@@ -3,6 +3,7 @@ import { Canvas } from '@react-three/fiber';
 import type { Tier } from '../lib/capabilities';
 import { palette } from '../lib/palette';
 import { CameraRig } from './CameraRig';
+import { Dust } from './Dust';
 import { FrameDriver } from './FrameDriver';
 import { Ground } from './Ground';
 import { Monument } from './monument/Monument';
@@ -26,6 +27,7 @@ export function Stage({ tier }: { tier: Tier }) {
       <CameraRig />
       <Void />
       <Ground />
+      <Dust tier={tier} />
       {structure && <Monument tier={tier} />}
     </Canvas>
   );

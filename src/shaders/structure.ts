@@ -216,8 +216,10 @@ void main() {
   float solid = smoothstep(0.35, 0.9, vArrive);
   if (solid < 1.0 && edgeDist > mix(0.025, 1.5, solid)) discard;
 
-  // Dissolve: two octaves of world-space noise against the threshold.
-  float dn = vnoise(vWorld * 0.55 + 3.1) * 0.7 + vnoise(vWorld * 2.3) * 0.3;
+  // Dissolve: two octaves of world-space noise against the threshold, biased
+  // so the outer edges of the tower go first and the core last.
+  float dn = (vnoise(vWorld * 0.55 + 3.1) * 0.7 + vnoise(vWorld * 2.3) * 0.3) * 0.75
+           + (1.0 - clamp(length(vWorld.xz) / 7.0, 0.0, 1.0)) * 0.25;
   if (dn < uDissolve) discard;
   float burn = (1.0 - smoothstep(0.0, 0.03, dn - uDissolve)) * step(0.001, uDissolve);
 

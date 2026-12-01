@@ -50,8 +50,16 @@ export const latticeAt = (progress: number): number =>
 /** Material shift through REASSEMBLY: concrete warms, seams cool. Holds through the finale. */
 export const warmthAt = (progress: number): number => smoothstep(0.2, 0.9, beatLocal(progress, beats[4]));
 
+// FINALE, in beat-local time: the structure dissolves (0..0.5), the particles
+// spiral from it onto the mark (0.05..0.75), then the solid mark sweeps in
+// over them (0.55..0.85).
+export const dissolveAt = (progress: number): number => smoothstep(0.0, 0.5, beatLocal(progress, beats[5]));
+export const finaleAt = (progress: number): number => smoothstep(0.05, 0.75, beatLocal(progress, beats[5]));
+export const markAt = (progress: number): number => smoothstep(0.55, 0.85, beatLocal(progress, beats[5]));
+
 /** Where an anchor link lands inside a beat: just past its text reveal. */
 export const ANCHOR_SETTLE = 0.35;
 
+/** The finale anchor lands on the finished mark, not mid-flight. */
 export const anchorProgress = (beat: Beat): number =>
-  beat.id === 'hero' ? 0 : beat.range[0] + (beat.range[1] - beat.range[0]) * ANCHOR_SETTLE;
+  beat.id === 'hero' ? 0 : beat.id === 'finale' ? 1 : beat.range[0] + (beat.range[1] - beat.range[0]) * ANCHOR_SETTLE;

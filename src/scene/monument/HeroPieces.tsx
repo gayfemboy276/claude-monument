@@ -57,6 +57,9 @@ export function HeroPieces({ shared, top }: Props) {
     const { shard, bladeMaterial } = pieces;
 
     bladeMaterial.uniforms.uArrive.value = clamp01((assemblyAt(p) - 0.86) / 0.1);
+    const present = shared.uDissolve.value < 1; // gone in the finale: skip the draw calls
+    shard.visible = present;
+    for (const blade of pieces.blades) blade.visible = present;
 
     // Shard: hovers at eye level in the VOID, rises ahead of the build through
     // ASCENT, then drops onto the crown with the same spring as the instances.

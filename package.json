@@ -6,7 +6,8 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "preview": "vite preview",
-    "start": "npm run build && vite preview --open"
+    "start": "npm run build && vite preview --open",
+    "prebuild": "node scripts/build-sdf.mjs"
   },
   "type": "module",
   "dependencies": {

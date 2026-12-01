@@ -1,16 +1,24 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { InstancedBufferAttribute, InstancedMesh } from 'three';
+import { InstancedBufferAttribute, InstancedMesh, Vector3 } from 'three';
 import type { Tier } from '../../lib/capabilities';
-import { assemblyAt, explodeAt, warmthAt } from '../../lib/timeline';
+import { assemblyAt, dissolveAt, explodeAt, warmthAt } from '../../lib/timeline';
 import { scrollState } from '../../lib/useScrollProgress';
+import { MARK_SPAN } from '../../shaders/starburst';
 import { createStructureMaterial, createStructureShared, type StructureShared } from '../../shaders/structure';
+import { FinaleParticles } from '../FinaleParticles';
+import { StarburstMark } from '../StarburstMark';
+import { useMarkTexture } from '../useMarkTexture';
 import { HeroPieces } from './HeroPieces';
 import { Lattice } from './Lattice';
 import { generateLayout, type UnitBatch } from './layout';
 import { createUnitGeometry, unitHalfExtents, type UnitKind } from './unitGeometry';
 
 const SEED = 1729;
+// The mark hangs above the tower's centre, square to the final camera key
+// (CameraRig: from +z, looking at y = 19). 9 world units across the viewBox.
+const MARK_CENTER = new Vector3(0, 22, 0);
+const MARK_SIZE = (9 / 100) * MARK_SPAN;
 
 function createUnitMesh(kind: UnitKind, batch: UnitBatch, shared: StructureShared, explodeScale: number) {
   const geometry = createUnitGeometry(kind);
@@ -58,11 +66,17 @@ export function Monument({ tier }: { tier: Tier }) {
     [built],
   );
 
+  const markTexture = useMarkTexture();
+
   useFrame(() => {
     const p = scrollState.progress;
+    const dissolve = dissolveAt(p);
     built.shared.uAssembly.value = assemblyAt(p);
     built.shared.uExplode.value = explodeAt(p);
     built.shared.uWarmth.value = warmthAt(p);
+    built.shared.uDissolve.value = dissolve;
+    // Fully dissolved: every fragment would discard, so skip the draw calls.
+    for (const mesh of built.meshes) mesh.visible = dissolve < 1;
   });
 
   return (
@@ -72,6 +86,15 @@ export function Monument({ tier }: { tier: Tier }) {
       ))}
       <HeroPieces shared={built.shared} top={built.layout.top} />
       <Lattice lattice={built.layout.lattice} />
+      <FinaleParticles
+        tier={tier}
+        texture={markTexture}
+        markCenter={MARK_CENTER}
+        markSize={MARK_SIZE}
+        towerTop={built.layout.top}
+        towerRadius={built.layout.topRadius + 1}
+      />
+      <StarburstMark texture={markTexture} center={MARK_CENTER} size={MARK_SIZE} />
     </>
   );
 }
