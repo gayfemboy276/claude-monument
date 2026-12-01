@@ -82,7 +82,7 @@ main:focus {
 html:not(.scene) .stage__poster,
 html.scene-off .stage__poster {
   background:
-    linear-gradient(90deg, rgb(20 20 19 / 0.7) 0 38%, rgb(20 20 19 / 0) 62%),
+    linear-gradient(90deg, rgb(20 20 19 / 0.8) 0 42%, rgb(20 20 19 / 0.35) 66%, rgb(20 20 19 / 0) 82%),
     url('/poster.webp') 72% 50% / cover no-repeat,
     var(--ink);
 }

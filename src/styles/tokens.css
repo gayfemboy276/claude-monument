@@ -53,21 +53,23 @@ html.fonts {
   font-display: swap;
 }
 
-/* shortcut: fallback metrics are estimates, not measured from the font files;
-   if stage 8 shows CLS from the swap, derive exact values with capsize/fontaine. */
+/* Fallback metrics measured in Chrome against the page's own copy (width of
+   all titles / all body text, webfont vs fallback; ascent and descent from the
+   webfont, divided by size-adjust because size-adjust scales them too).
+   Re-measure if the copy or the font files change. */
 @font-face {
   font-family: 'Inter Tight Fallback';
   src: local('Arial'), local('Helvetica');
-  size-adjust: 97%;
-  ascent-override: 100%;
-  descent-override: 25%;
+  size-adjust: 96.11%;
+  ascent-override: 100.82%;
+  descent-override: 25.08%;
   line-gap-override: 0%;
 }
 @font-face {
   font-family: 'Instrument Serif Fallback';
   src: local('Times New Roman'), local('Times');
-  size-adjust: 92%;
-  ascent-override: 98%;
-  descent-override: 26%;
+  size-adjust: 83.61%;
+  ascent-override: 118.41%;
+  descent-override: 37.08%;
   line-gap-override: 0%;
 }

@@ -76,4 +76,8 @@ html.ready .rail {
   .rail__label {
     font-size: 0;
   }
+  /* Ticks only: tuck into the gutter so the line never crosses the copy. */
+  html.ready .rail {
+    right: calc(var(--gutter) / 3);
+  }
 }

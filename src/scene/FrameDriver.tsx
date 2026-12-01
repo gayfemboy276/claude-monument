@@ -1,9 +1,31 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { useThree } from '@react-three/fiber';
+import { useThree, type RootState } from '@react-three/fiber';
+import { WebGLRenderTarget } from 'three';
 import { createRenderGate } from '../lib/renderGate';
 import { trackPointer } from '../lib/pointer';
 import { useScrollProgress } from '../lib/useScrollProgress';
 import { setLoadProgress } from '../sections/Loader';
+
+/**
+ * compileAsync with a render target bound. three keys programs on the output
+ * colour space, which comes from the bound target at compile time: everything
+ * here renders into the composer's (or the void's) linear buffers, never
+ * straight to the sRGB canvas. Compiling against the canvas built the wrong
+ * variants and every material recompiled synchronously on its first frame.
+ * three compiles inside the call and only the readiness wait is async, so the
+ * target can be swapped back immediately.
+ */
+function compileOffscreen({ gl, scene, camera }: Pick<RootState, 'gl' | 'scene' | 'camera'>) {
+  const target = new WebGLRenderTarget(1, 1);
+  const previous = gl.getRenderTarget();
+  gl.setRenderTarget(target);
+  try {
+    return gl.compileAsync(scene, camera);
+  } finally {
+    gl.setRenderTarget(previous);
+    target.dispose();
+  }
+}
 
 interface Props {
   /** True once the structure has been mounted into the scene (phase 2). */
@@ -44,7 +66,7 @@ export function FrameDriver({ structure, onFirstFrame }: Props) {
     let cancelled = false;
 
     setLoadProgress(0.25);
-    gl.compileAsync(scene, camera)
+    compileOffscreen({ gl, scene, camera })
       .then(() => {
         if (cancelled) return;
         advance(performance.now() / 1000);
@@ -66,7 +88,7 @@ export function FrameDriver({ structure, onFirstFrame }: Props) {
   useEffect(() => {
     if (!structure) return;
     let cancelled = false;
-    gl.compileAsync(scene, camera)
+    compileOffscreen({ gl, scene, camera })
       .then(() => {
         if (cancelled) return;
         advance(performance.now() / 1000);
