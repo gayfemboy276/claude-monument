@@ -27,6 +27,15 @@ float vnoise(vec3 p) {
     u.z);
 }
 
+// 2D variant, for triplanar projections. Range 0..1.
+float vnoise2(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash12(i), hash12(i + vec2(1, 0)), u.x),
+             mix(hash12(i + vec2(0, 1)), hash12(i + vec2(1, 1)), u.x), u.y);
+}
+
 // Fractal sum. Each octave doubles frequency, halves amplitude, and is rotated
 // so lattice axes don't line up into visible grid artefacts. Range ~0..1.
 const mat3 FBM_ROT = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);

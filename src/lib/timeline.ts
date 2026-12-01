@@ -1,4 +1,5 @@
 import { beats, type Beat } from '../content';
+import { clamp01 } from './easing';
 
 // Self-check in dev: beat ranges must tile 0..1 with no gaps or overlaps,
 // or panels, rail and (later) the camera spline disagree about where beats are.
@@ -19,6 +20,17 @@ export const beatIndexAt = (progress: number): number => {
   const i = beats.findIndex((b) => progress < b.range[1]);
   return i === -1 ? beats.length - 1 : i;
 };
+
+/**
+ * Global progress -> the structure's uAssembly (0..1). The plinth builds over
+ * FOUNDATION once the grid has started drawing (0..0.2), the storeys over
+ * ASCENT (0.2..1).
+ */
+export function assemblyAt(progress: number): number {
+  const f = clamp01((beatLocal(progress, beats[1]) - 0.15) / 0.85);
+  const a = clamp01(beatLocal(progress, beats[2]));
+  return f * 0.2 + a * 0.8;
+}
 
 /** Where an anchor link lands inside a beat: just past its text reveal. */
 export const ANCHOR_SETTLE = 0.35;
