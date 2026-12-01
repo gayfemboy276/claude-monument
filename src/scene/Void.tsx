@@ -12,6 +12,7 @@ import {
   voidVertex,
 } from '../shaders/void';
 import { createFullscreenTriangle } from './fullscreenTriangle';
+import { materialArgs } from './materialArgs';
 
 // The cloud mesh lives in the main scene so compileAsync warms its shader,
 // but on its own layer: the main camera never draws it, cloudCam draws only it.
@@ -78,7 +79,7 @@ export function Void() {
         <shaderMaterial
           vertexShader={voidVertex}
           fragmentShader={voidCloudFragment}
-          uniforms={clouds}
+          args={materialArgs(clouds)}
           depthTest={false}
           depthWrite={false}
         />
@@ -87,7 +88,7 @@ export function Void() {
         <shaderMaterial
           vertexShader={voidVertex}
           fragmentShader={voidCompositeFragment}
-          uniforms={composite}
+          args={materialArgs(composite)}
           depthTest={false}
           depthWrite={false}
         />

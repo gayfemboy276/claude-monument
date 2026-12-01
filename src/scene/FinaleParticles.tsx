@@ -6,6 +6,7 @@ import { finaleAt, markAt } from '../lib/timeline';
 import { scrollState } from '../lib/useScrollProgress';
 import { createFinaleUniforms, finaleFragment, finaleVertex } from '../shaders/finale';
 import sdf from '../shaders/markSdf.json';
+import { materialArgs } from './materialArgs';
 
 const COUNT = { full: 80000, mobile: 20000 } as const;
 
@@ -56,7 +57,7 @@ export function FinaleParticles({ tier, texture, markCenter, markSize, towerTop,
       <shaderMaterial
         vertexShader={finaleVertex}
         fragmentShader={finaleFragment}
-        uniforms={uniforms}
+        args={materialArgs(uniforms)}
         transparent
         depthWrite={false}
         blending={AdditiveBlending}

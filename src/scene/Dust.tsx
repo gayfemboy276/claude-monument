@@ -3,6 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { AdditiveBlending, BufferAttribute, BufferGeometry } from 'three';
 import type { Tier } from '../lib/capabilities';
 import { createDustUniforms, dustFragment, dustVertex } from '../shaders/dust';
+import { materialArgs } from './materialArgs';
 
 const COUNT = { full: 20000, mobile: 6000 } as const;
 
@@ -29,7 +30,7 @@ export function Dust({ tier }: { tier: Tier }) {
       <shaderMaterial
         vertexShader={dustVertex}
         fragmentShader={dustFragment}
-        uniforms={uniforms}
+        args={materialArgs(uniforms)}
         transparent
         depthWrite={false}
         blending={AdditiveBlending}

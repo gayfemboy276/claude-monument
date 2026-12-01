@@ -4,6 +4,7 @@ import type { Mesh, Texture, Vector3 } from 'three';
 import { markAt } from '../lib/timeline';
 import { scrollState } from '../lib/useScrollProgress';
 import { createStarburstUniforms, starburstFragment, starburstVertex } from '../shaders/starburst';
+import { materialArgs } from './materialArgs';
 
 interface Props {
   texture: Texture;
@@ -28,7 +29,7 @@ export function StarburstMark({ texture, center, size }: Props) {
       <shaderMaterial
         vertexShader={starburstVertex}
         fragmentShader={starburstFragment}
-        uniforms={uniforms}
+        args={materialArgs(uniforms)}
         transparent
         depthWrite={false}
       />

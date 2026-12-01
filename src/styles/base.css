@@ -69,12 +69,31 @@ main:focus {
   position: absolute;
   inset: 0;
 }
-/* Placeholder until stage 8 swaps in the captured 2x frame. */
+/* Under the loader while the scene warms up: a cheap gradient, no download. */
 .stage__poster {
   background:
     radial-gradient(ellipse 38% 46% at 66% 48%, rgb(217 119 87 / 0.14), transparent 70%),
     radial-gradient(ellipse 90% 60% at 50% 110%, rgb(31 30 28 / 1), transparent 70%),
     var(--ink);
+}
+/* No scene (no JS, reduced motion, no WebGL2, or it failed): a real 2x frame
+   of mid-ASCENT, captured from the finished scene. Only these visitors fetch it.
+   The scrim keeps body text >= 4.5:1 where the copy overlaps the tower. */
+html:not(.scene) .stage__poster,
+html.scene-off .stage__poster {
+  background:
+    linear-gradient(90deg, rgb(20 20 19 / 0.7) 0 38%, rgb(20 20 19 / 0) 62%),
+    url('/poster.webp') 72% 50% / cover no-repeat,
+    var(--ink);
+}
+@media (max-aspect-ratio: 1/1) {
+  html:not(.scene) .stage__poster,
+  html.scene-off .stage__poster {
+    background:
+      linear-gradient(rgb(20 20 19 / 0.72), rgb(20 20 19 / 0.72)),
+      url('/poster.webp') 72% 50% / cover no-repeat,
+      var(--ink);
+  }
 }
 
 .footer {

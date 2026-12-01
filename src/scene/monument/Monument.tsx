@@ -17,7 +17,7 @@ import { createUnitGeometry, unitHalfExtents, type UnitKind } from './unitGeomet
 const SEED = 1729;
 // The mark hangs above the tower's centre, square to the final camera key
 // (CameraRig: from +z, looking at y = 19). 9 world units across the viewBox.
-const MARK_CENTER = new Vector3(0, 22, 0);
+const MARK_CENTER = new Vector3(0, 23, 0);
 const MARK_SIZE = (9 / 100) * MARK_SPAN;
 
 function createUnitMesh(kind: UnitKind, batch: UnitBatch, shared: StructureShared, explodeScale: number) {

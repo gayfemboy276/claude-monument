@@ -71,8 +71,8 @@ void main() {
   float moving = uReveal * (1.0 - uReveal) * 4.0;
   float edge = ring(r, front, 0.9) * moving;
 
-  float active = step(0.001, uPulse) * step(uPulse, 0.999);
-  float scan = ring(r, uPulse * uRadius * 1.25, 1.1) * (1.0 - uPulse) * active;
+  float pulsing = step(0.001, uPulse) * step(uPulse, 0.999);
+  float scan = ring(r, uPulse * uRadius * 1.25, 1.1) * (1.0 - uPulse) * pulsing;
 
   float vignette = 1.0 - smoothstep(8.0, uRadius, r);
 

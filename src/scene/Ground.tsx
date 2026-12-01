@@ -5,6 +5,7 @@ import { clamp01, expoOut } from '../lib/easing';
 import { beatLocal } from '../lib/timeline';
 import { scrollState } from '../lib/useScrollProgress';
 import { createGroundUniforms, groundFragment, groundVertex } from '../shaders/ground';
+import { materialArgs } from './materialArgs';
 
 const foundation = beats[1]; // beats is `as const`, so this index is checked at compile time
 
@@ -23,7 +24,7 @@ export function Ground() {
       <shaderMaterial
         vertexShader={groundVertex}
         fragmentShader={groundFragment}
-        uniforms={uniforms}
+        args={materialArgs(uniforms)}
         transparent
         depthWrite={false}
       />
